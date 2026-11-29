@@ -1,0 +1,29 @@
+name: Auto IPTV Check
+on:
+  schedule:
+    - cron: '0 0 * * *'  # UTC 0点 = 北京时间早上8点
+  workflow_dispatch:      # 网页手动触发调试
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y ffmpeg
+          pip install requests
+
+      - name: Run iptv filter script
+        run: python filter.py
+
+      - name: Commit & Push result
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "auto update iptv by github actions"
+          file_pattern: "live.m3u"
